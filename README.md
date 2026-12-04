@@ -30,6 +30,25 @@ berhasil dibangun dan dipasang di emulator `Pixel_8`. Login demo menarik
 Bukti: `docs/bukti-logo-login.png`, `docs/bukti-logo-beranda.png`, dan
 `docs/FASE-3-HIVE.md`.
 
+## Akses cepat
+
+- **Repository:** <https://github.com/celindahlya1-max/sipbar-cpl>
+- **Unduh APK demo:** [SIPBAR-CPL-v1.0.0.apk](https://github.com/celindahlya1-max/sipbar-cpl/releases/download/v1.0.0/SIPBAR-CPL-v1.0.0.apk)
+- **Clone repository:**
+
+  ```powershell
+  git clone https://github.com/celindahlya1-max/sipbar-cpl.git
+  cd sipbar-cpl
+  flutter pub get
+  ```
+
+> APK pada halaman Releases memakai alamat API emulator
+> `http://10.0.2.2:3000` dan ditandatangani dengan debug key. APK tersebut cocok
+> untuk demo di emulator. Untuk HP fisik, bangun ulang dengan
+> `--dart-define=SIPBAR_API_BASE_URL=http://IP-KOMPUTER:3000` seperti pada
+> bagian **Perangkat fisik (HP)**. Untuk produksi, gunakan HTTPS dan release
+> signing tersendiri.
+
 ## Struktur penting
 
 ```text
