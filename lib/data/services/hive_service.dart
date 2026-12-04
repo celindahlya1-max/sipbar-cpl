@@ -22,6 +22,11 @@ class HiveService {
   static const String kunciLastSyncBarang = 'last_sync_barang';
   static const String kunciLastSyncPeminjaman = 'last_sync_peminjaman';
 
+  /// Penanda bahwa data barang contoh sudah pernah ditanam di perangkat ini.
+  /// Dengan penanda ini, barang yang sengaja dihapus pengguna tidak muncul lagi
+  /// setiap aplikasi dibuka.
+  static const String kunciSeedBarang = 'seed_barang_v1';
+
   Box<dynamic>? _barang;
   Box<dynamic>? _peminjaman;
   Box<dynamic>? _users;
@@ -41,6 +46,7 @@ class HiveService {
     _users = await Hive.openBox<dynamic>(boxUsers);
     _meta = await Hive.openBox<dynamic>(boxMeta);
     await _seedAkunDemo();
+    await _seedBarangDemo();
   }
 
   Future<void> close() async {
@@ -119,6 +125,77 @@ class HiveService {
         'passwordHash': PasswordHasher.hash(akun['password'] ?? '', salt: nim),
       });
     }
+  }
+
+  /// Barang contoh agar demo peminjaman bisa langsung dilakukan tanpa server.
+  ///
+  /// Id, nama, dan isi disamakan dengan `server/schema.sql` supaya saat
+  /// sinkronisasi pertama data digabung (bukan diduplikasi). Barang contoh
+  /// ditandai `isSynced: false` agar dikirim ke server lebih dulu sebelum
+  /// peminjaman (server memakai foreign key `barangId`).
+  static const List<Map<String, Object?>> _barangDemo = <Map<String, Object?>>[
+    <String, Object?>{
+      'id': '11111111-1111-4111-8111-111111111111',
+      'nama': 'Proyektor Epson',
+      'kategori': 'elektronik',
+      'organisasi': 'HIMA Teknologi Informasi',
+      'kondisi': 'baik',
+      'deskripsi':
+          'Proyektor Epson EB-X500, 3000 lumen, kabel HDMI, dan remote.',
+      'status': 'tersedia',
+    },
+    <String, Object?>{
+      'id': '22222222-2222-4222-8222-222222222222',
+      'nama': 'Kamera Sony A6000',
+      'kategori': 'elektronik',
+      'organisasi': 'UKM Fotografi',
+      'kondisi': 'baik',
+      'deskripsi': 'Kamera mirrorless 24 MP dengan lensa kit 16-50 mm dan tas.',
+      'status': 'tersedia',
+    },
+    <String, Object?>{
+      'id': '33333333-3333-4333-8333-333333333333',
+      'nama': 'Sound System Portable',
+      'kategori': 'elektronik',
+      'organisasi': 'UKM Musik',
+      'kondisi': 'cukup',
+      'deskripsi':
+          'Speaker aktif 12 inci, microphone wireless, dan kabel daya.',
+      'status': 'tersedia',
+    },
+    <String, Object?>{
+      'id': '44444444-4444-4444-8444-444444444444',
+      'nama': 'Ruang Sekretariat HIMA',
+      'kategori': 'ruangan',
+      'organisasi': 'HIMA Teknologi Informasi',
+      'kondisi': 'baik',
+      'deskripsi':
+          'Ruang rapat ber-AC untuk 12 orang, meja, kursi, dan proyektor.',
+      'status': 'tersedia',
+    },
+  ];
+
+  /// Menanam barang contoh satu kali per perangkat.
+  ///
+  /// Dilewati bila penanda [kunciSeedBarang] sudah ada atau box barang sudah
+  /// berisi data, sehingga data pengguna tidak tertimpa.
+  Future<void> _seedBarangDemo() async {
+    if (_boxMeta.get(kunciSeedBarang) != null || _boxBarang.isNotEmpty) {
+      await _boxMeta.put(kunciSeedBarang, 'selesai');
+      return;
+    }
+    final DateTime sekarang = DateTime.now();
+    await _boxBarang.putAll(<String, dynamic>{
+      for (final Map<String, Object?> barang in _barangDemo)
+        (barang['id'] as String): <String, Object?>{
+          ...barang,
+          'createdAt': sekarang.toIso8601String(),
+          'updatedAt': sekarang.toIso8601String(),
+          'isSynced': false,
+          'isDeleted': false,
+        },
+    });
+    await _boxMeta.put(kunciSeedBarang, 'selesai');
   }
 
   Future<void> simpanSesi(Session sesi) {

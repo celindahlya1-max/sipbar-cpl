@@ -109,11 +109,26 @@ aplikasi berjalan normal setelahnya.
 | Pemeriksaan | Hasil |
 |---|---|
 | `flutter analyze --no-pub` | **No issues found!** |
-| `flutter test --no-pub` | **54 test lulus** |
-| `flutter build apk --release --no-pub` | **Berhasil**, `build/app/outputs/flutter-apk/app-release.apk` |
+| `flutter test --no-pub` | **55 test lulus** |
+| `flutter build apk --release --no-pub` | **Berhasil** (versi 1.1.0+2), `build/app/outputs/flutter-apk/app-release.apk` |
 | Install APK release di `Pixel_8` | **Berhasil** |
-| Login demo + sinkronisasi | **Berhasil**, 4 barang dari server tampil di beranda |
+| Login demo + sinkronisasi | **Berhasil**, 4 barang tampil di beranda |
+| Demo peminjaman tanpa server | **Berhasil**, 4 barang seed tampil dan pengajuan berstatus menunggu |
 | Logo pada login, beranda, ikon, dan splash | **Berhasil** |
 
-Bukti terbaru: `docs/bukti-logo-login.png` dan
-`docs/bukti-logo-beranda.png`.
+Bukti terbaru: `docs/bukti-logo-login.png`,
+`docs/bukti-logo-beranda.png`, `docs/bukti-seed-barang.png`, dan
+`docs/bukti-seed-peminjaman.png`.
+
+## 9. Seed barang demo
+
+`HiveService.init()` menanam **4 barang contoh** ke box `barang` bila box masih
+kosong dan penanda `seed_barang_v1` belum ada. Seed memakai id yang sama dengan
+`server/schema.sql`, ditandai `isSynced = false`, sehingga:
+
+- beranda dan alur peminjaman bisa didemokan tanpa server;
+- sinkronisasi pertama mengirim barang sebelum peminjaman (foreign key aman);
+- barang yang sengaja dihapus pengguna tidak muncul lagi saat aplikasi dibuka.
+
+Pengujian ada di `test/data/seed_barang_test.dart`: jumlah seed, tidak
+terduplikasi setelah buka ulang, dan tidak kembali setelah box dikosongkan.

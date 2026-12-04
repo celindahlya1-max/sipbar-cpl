@@ -18,22 +18,24 @@ disinkronkan ke server MySQL melalui REST API.
 | (c) | Repository hybrid + sinkronisasi push/pull | **selesai** |
 | (d+e) | Rute lengkap, font Inter, logo, ikon launcher, splash | **selesai** |
 | (f+g+h) | CRUD barang/peminjaman, filter peran, aksesibilitas | **selesai** |
-| Rilis | Analisis statis, 54 test, APK release, uji emulator | **selesai** |
+| Rilis | Analisis statis, 55 test, APK release, uji emulator | **selesai** |
+| Demo | 4 barang contoh otomatis tersedia tanpa server | **selesai** |
 
 > Aplikasi membaca data dari cache **Hive** sehingga login dan beranda tetap
 > berjalan tanpa internet. Perubahan lokal dikirim saat sinkronisasi; konflik
 > jadwal ditandai `bentrok` agar pengelola dapat memeriksanya.
 
-**Verifikasi terakhir:** `flutter analyze` bersih, **54 test lulus**, APK release
-berhasil dibangun dan dipasang di emulator `Pixel_8`. Login demo menarik
-**4 barang** dari server, dan sesi tetap tersimpan setelah aplikasi dibuka ulang.
-Bukti: `docs/bukti-logo-login.png`, `docs/bukti-logo-beranda.png`, dan
+**Verifikasi terakhir:** `flutter analyze` bersih, **55 test lulus**, APK release
+berhasil dibangun. Login demo langsung menampilkan **4 barang contoh** meski
+server belum berjalan, dan sesi tetap tersimpan setelah aplikasi dibuka ulang.
+Bukti: `docs/bukti-logo-login.png`, `docs/bukti-logo-beranda.png`,
+`docs/bukti-seed-barang.png`, `docs/bukti-seed-peminjaman.png`, dan
 `docs/FASE-3-HIVE.md`.
 
 ## Akses cepat
 
 - **Repository:** <https://github.com/celindahlya1-max/sipbar-cpl>
-- **Unduh APK demo:** [SIPBAR-CPL-v1.0.0.apk](https://github.com/celindahlya1-max/sipbar-cpl/releases/download/v1.0.0/SIPBAR-CPL-v1.0.0.apk)
+- **Unduh APK demo:** [SIPBAR-CPL-v1.1.0.apk](https://github.com/celindahlya1-max/sipbar-cpl/releases/download/v1.1.0/SIPBAR-CPL-v1.1.0.apk)
 - **Clone repository:**
 
   ```powershell
@@ -153,6 +155,36 @@ Emulator otomatis memakai `http://10.0.2.2:3000` (default `lib/core/config.dart`
 |---|---|---|
 | Peminjam | `23100001` | `sipbar123` |
 | Pengelola | `23100002` | `sipbar123` |
+
+### Barang contoh untuk demo
+
+Saat aplikasi pertama kali dibuka, **4 barang contoh** otomatis ditanam ke cache
+Hive sehingga demo peminjaman bisa langsung dilakukan walau server belum
+berjalan. Data ini hanya ditanam **sekali per perangkat** (dijaga penanda
+`seed_barang_v1` pada box `meta`), jadi barang yang sengaja dihapus pengguna
+tidak muncul kembali.
+
+| Nama | Kategori | Organisasi | Status |
+|---|---|---|---|
+| Proyektor Epson | Elektronik | HIMA Teknologi Informasi | Tersedia |
+| Kamera Sony A6000 | Elektronik | UKM Fotografi | Tersedia |
+| Sound System Portable | Elektronik | UKM Musik | Tersedia |
+| Ruang Sekretariat HIMA | Ruangan | HIMA Teknologi Informasi | Tersedia |
+
+Id barang contoh sama dengan `server/schema.sql`, sehingga sinkronisasi pertama
+menggabungkan data (tanpa duplikat). Barang contoh bertanda `isSynced: false`
+dan dikirim ke server lebih dulu sebelum peminjaman, agar foreign key
+`barangId` di server terpenuhi.
+
+Contoh alur demo peminjaman tanpa server:
+
+1. Login `23100001` / `sipbar123`.
+2. Beranda menampilkan 4 barang contoh.
+3. Pilih salah satu barang, lalu ajukan peminjaman (tanggal mulai hari ini atau
+   setelahnya).
+4. Pengajuan muncul di daftar peminjaman dengan status `menunggu` dan penanda
+   belum sinkron.
+5. Login sebagai pengelola `23100002` untuk menyetujui atau menolak pengajuan.
 
 ## 3. Perintah harian
 
